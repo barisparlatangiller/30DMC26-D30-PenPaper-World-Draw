@@ -1,0 +1,9 @@
+body.film header, body.film #tools, body.film footer { display: none; }
+body.film #desk { top: 360px; bottom: 380px; }
+#fo { position: fixed; inset: 0; pointer-events: none; z-index: 9; font-family: Kalam, cursive; color: #1d1d1f; }
+#fo .top { position: absolute; left: 0; right: 0; top: 70px; text-align: center; }
+#fo .eb { font: 400 26px Kalam; color: #8a857c; } #fo h1 { font: 700 96px/1 Caveat; margin: 14px 0 10px; } #fo .sub { font: 300 30px Kalam; color: #4a4741; }
+#fo .bot { position: absolute; left: 60px; right: 60px; bottom: 120px; text-align: center; opacity: 0; }
+#fo .bot b { display: block; font: 700 110px/1 Caveat; } #fo .bot span { font: 400 32px/1.35 Kalam; color: #4a4741; }
+#fo .ft { position: absolute; left: 0; right: 0; bottom: 36px; text-align: center; font: 300 19px Kalam; color: #8a857c; }
+#pen { position: absolute; width: 86px; height: 86px; margin: -84px 0 0 -6px; opacity: 0; transition: none; }
