@@ -1,0 +1,15 @@
+import { createRequire } from 'module'; const { chromium } = createRequire('/home/claude/d15/')('playwright');
+import http from 'http'; import fs from 'fs'; import path from 'path';
+const root = '/home/claude/d30/docs', types = { '.js': 'text/javascript', '.html': 'text/html', '.css': 'text/css', '.json': 'application/json', '.woff2': 'font/woff2' };
+const srv = http.createServer((q, r) => { let u = decodeURIComponent(q.url.split('?')[0]); if (u === '/') u = '/index.html'; fs.readFile(path.join(root, u), (e, d) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'content-type': types[path.extname(u)] || 'application/octet-stream' }); r.end(d); }); }).listen(8992);
+const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1440, height: 900 } }); p.on('pageerror', e => console.log('ERR', e.message));
+await p.goto('http://localhost:8992/'); await p.waitForFunction(() => window.__ready);
+const box = await p.locator('#ink').boundingBox(); const sc = box.width / 2000;
+const draw = async (tool, ring, n) => { await p.click(`[data-t=${tool}]`); await p.mouse.move(box.x + ring[0][0] * sc, box.y + ring[0][1] * sc); await p.mouse.down(); for (const [x, y] of ring.slice(0, n)) await p.mouse.move(box.x + x * sc, box.y + y * sc, { steps: 2 }); await p.mouse.up(); };
+const R = await p.evaluate(() => APP.WORLD.rings.slice(0, 4));
+await draw('pencil', R[0], 400); await draw('pen', R[1], 400); await draw('pencil', R[2], 400);
+await p.click('[data-t=text]'); await p.mouse.click(box.x + 250 * sc, box.y + 600 * sc); await p.keyboard.type('Pacific Ocean'); await p.keyboard.press('Enter');
+await p.mouse.click(box.x + 820 * sc, box.y + 560 * sc); await p.keyboard.type('Atlantic'); await p.keyboard.press('Enter');
+console.log(await p.evaluate(() => APP.items().map(i => i.t + (i.text || '')).join(',')));
+await p.waitForTimeout(400); await p.screenshot({ path: 'out/site.jpg', type: 'jpeg' });
+await b.close(); srv.close();
